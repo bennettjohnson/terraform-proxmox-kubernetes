@@ -215,7 +215,7 @@ pveum role add TerraformRole -privs "\
   VM.Config.Network \
   VM.Config.Options \
   VM.Migrate \
-  VM.Monitor \
+  VM.GuestAgent.Audit \
   VM.PowerMgmt"
 
 # Create user and assign role
