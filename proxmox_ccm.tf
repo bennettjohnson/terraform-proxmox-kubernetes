@@ -1,6 +1,6 @@
 # Proxmox CCM — API User, Role, Token (auto-provisioned)
 resource "proxmox_virtual_environment_role" "ccm" {
-  count = var.proxmox_ccm_enabled ? 1 : 0
+  count = var.proxmox_ccm_enabled && var.proxmox_ccm_create_role ? 1 : 0
 
   role_id = "${var.cluster_name}-ccm"
 
@@ -20,7 +20,7 @@ resource "proxmox_virtual_environment_user" "ccm" {
   acl {
     path      = "/"
     propagate = true
-    role_id   = proxmox_virtual_environment_role.ccm[0].role_id
+    role_id   = "${var.cluster_name}-ccm"
   }
 }
 

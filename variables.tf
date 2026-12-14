@@ -861,6 +861,12 @@ variable "proxmox_ccm_enabled" {
   description = "Enables the Proxmox Cloud Controller Manager. Manages node lifecycle (automatic cleanup of deleted nodes) and sets provider-specific labels. A dedicated Proxmox API user and token are automatically provisioned."
 }
 
+variable "proxmox_ccm_create_role" {
+  type        = bool
+  default     = true
+  description = "Create the Proxmox CCM role. Set to false when the role already exists."
+}
+
 variable "proxmox_ccm_api_url" {
   type        = string
   default     = null
