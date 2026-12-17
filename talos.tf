@@ -301,6 +301,33 @@ resource "talos_machine_bootstrap" "this" {
   depends_on = [
     talos_machine_configuration_apply.control_plane,
     talos_machine_configuration_apply.worker,
+    terraform_data.talos_time_sync,
+    terraform_data.talos_staged_configuration_reboot_control_plane,
+    terraform_data.talos_staged_configuration_reboot_worker,
+  ]
+}
+
+resource "terraform_data" "talos_time_sync" {
+  provisioner "local-exec" {
+    when  = create
+    quiet = true
+    command = join("\n", [
+      "set -eu",
+      local.talosctl_commands,
+      templatefile("${path.module}/templates/talos_time_sync.sh.tftpl", {
+        talosctl_retries = var.talosctl_retries
+      }),
+    ])
+
+    environment = {
+      TALOSCONFIG = nonsensitive(data.talos_client_configuration.this.talos_config)
+    }
+  }
+
+  depends_on = [
+    data.external.talosctl_version_check,
+    talos_machine_configuration_apply.control_plane,
+    talos_machine_configuration_apply.worker,
     terraform_data.talos_staged_configuration_reboot_control_plane,
     terraform_data.talos_staged_configuration_reboot_worker,
   ]

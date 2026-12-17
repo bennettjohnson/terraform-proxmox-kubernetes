@@ -1,0 +1,22 @@
+time_sync_retry=1
+time_sync_status=""
+
+while true; do
+  time_sync_status=$(talos_time_sync_status)
+
+  if [ "$time_sync_status" = "true" ]; then
+    printf '%s\n' "Talos time synchronization is ready"
+    break
+  fi
+
+  if [ "$time_sync_retry" -gt "${talosctl_retries}" ]; then
+    printf 'Talos time synchronization did not become ready after %s retries, last status: %s\n' \
+      "${talosctl_retries}" "$${time_sync_status:-unavailable}" >&2
+    exit 1
+  fi
+
+  printf 'Waiting for Talos time synchronization (%s/%s), last status: %s\n' \
+    "$time_sync_retry" "${talosctl_retries}" "$${time_sync_status:-unavailable}"
+  time_sync_retry=$((time_sync_retry + 1))
+  sleep 10
+done

@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TALOS_TF = (ROOT / "talos.tf").read_text()
 COMMANDS_TFTPL = (ROOT / "templates" / "talosctl_commands.sh.tftpl").read_text()
 SYNC_TFTPL = (ROOT / "templates" / "talos_synchronize_manifests.sh.tftpl").read_text()
+TIME_SYNC_TFTPL = (ROOT / "templates" / "talos_time_sync.sh.tftpl").read_text()
 
 
 class ManifestSynchronizationConfigurationTests(unittest.TestCase):
@@ -40,6 +41,17 @@ class ManifestSynchronizationConfigurationTests(unittest.TestCase):
         self.assertIn("last HTTP status", COMMANDS_TFTPL)
         self.assertIn("until talos_upgrade_k8s; do", SYNC_TFTPL)
         self.assertIn("Kubernetes manifest synchronization failed after", SYNC_TFTPL)
+
+    def test_bootstrap_waits_for_talos_time_synchronization(self):
+        bootstrap_block = TALOS_TF.split(
+            'resource "talos_machine_bootstrap" "this" {', 1
+        )[1].split(
+            '###############################################################################', 1
+        )[0]
+
+        self.assertIn("terraform_data.talos_time_sync", bootstrap_block)
+        self.assertIn("talosctl get timestatus", COMMANDS_TFTPL)
+        self.assertIn("Talos time synchronization did not become ready after", TIME_SYNC_TFTPL)
 
 
 class KubernetesApiRetryTests(unittest.TestCase):

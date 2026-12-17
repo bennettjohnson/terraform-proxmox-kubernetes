@@ -188,6 +188,8 @@ This module does **not** configure the Proxmox host firewall. If you operate a f
 
 On a fresh deployment, the Kubernetes API may still be starting when Talos bootstrap completes. The first apply now waits for the API to answer, retries `talosctl upgrade-k8s`, and fails with the last HTTP status if the API never becomes available. This ensures inline and remote manifests, including Longhorn resources such as `longhorn-manager`, are synchronized during the initial apply rather than being skipped by the plan-time probe.
 
+Before bootstrap, the first apply also waits for the primary Talos node to report synchronized time. If NTP is unavailable, Terraform retries and reports the last Talos time-sync status instead of starting bootstrap with `STA_UNSYNC`.
+
 #### Proxmox User Setup
 
 Create a dedicated Terraform user and role on the Proxmox host:
@@ -914,6 +916,7 @@ No modules.
 | [terraform_data.talos_access_data](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [terraform_data.talos_staged_configuration_reboot_control_plane](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [terraform_data.talos_staged_configuration_reboot_worker](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
+| [terraform_data.talos_time_sync](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [terraform_data.upgrade_control_plane](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [terraform_data.upgrade_kubernetes](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [terraform_data.upgrade_worker](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |

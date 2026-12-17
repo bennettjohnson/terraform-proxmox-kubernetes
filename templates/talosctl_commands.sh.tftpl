@@ -41,6 +41,14 @@ talos_wait_for_health() {
   done
 }
 
+talos_time_sync_status() {
+  talosctl get timestatus \
+    --talosconfig "$talosconfig" \
+    --nodes "${talos_primary_node}" \
+    --output jsonpath='{.spec.synced}' \
+    2>/dev/null || true
+}
+
 kube_api_wait_for_ready() {
   kube_api_retry=1
   kube_api_status=""
