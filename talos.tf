@@ -322,14 +322,13 @@ resource "terraform_data" "synchronize_manifests" {
     command = join("\n",
       [
         "set -eu",
-        local.cluster_initialized ? join("\n",
-          [
-            local.talosctl_commands,
-            "printf '%s\\n' \"Start synchronizing Kubernetes manifests\"",
-            templatefile("${path.module}/templates/talos_upgrade_k8s.sh.tftpl", {}),
-            "printf '%s\\n' \"Kubernetes manifests synchronized successfully\"",
-          ]
-        ) : "printf '%s\\n' \"Cluster not initialized, skipping Kubernetes manifest synchronization\"",
+        local.talosctl_commands,
+        "printf '%s\\n' \"Start synchronizing Kubernetes manifests\"",
+        "kube_api_wait_for_ready",
+        templatefile("${path.module}/templates/talos_synchronize_manifests.sh.tftpl", {
+          talosctl_retries = var.talosctl_retries
+        }),
+        "printf '%s\\n' \"Kubernetes manifests synchronized successfully\"",
       ]
     )
 

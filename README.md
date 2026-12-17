@@ -184,7 +184,9 @@ This module does **not** configure the Proxmox host firewall. If you operate a f
 | All nodes | Container registries | 443 | TCP | Image pulls |
 | All nodes | Cluster VIP | 6443 | TCP | API access for kubelet/CCM/Cilium |
 
-> **Plan-time note:** The `data.external.cluster_state` probe runs `curl` against `https://<cluster_vip>:6443` from the workstation that runs `terraform plan`/`apply`. If the workstation cannot reach the VIP (e.g. CI runner outside the network) the probe always returns `false`, which is harmless on a fresh deploy but skips upgrade and manifest synchronization on existing clusters. Keep VIP:6443 reachable from wherever Terraform runs.
+> **Plan-time note:** The `data.external.cluster_state` probe runs `curl` against `https://<cluster_vip>:6443` from the workstation that runs `terraform plan`/`apply`. If the workstation cannot reach the VIP (e.g. CI runner outside the network) the probe returns `false`; this only skips upgrade actions. Manifest synchronization is an apply-time operation and always runs after Talos bootstrap when its manifest hashes change.
+
+On a fresh deployment, the Kubernetes API may still be starting when Talos bootstrap completes. The first apply now waits for the API to answer, retries `talosctl upgrade-k8s`, and fails with the last HTTP status if the API never becomes available. This ensures inline and remote manifests, including Longhorn resources such as `longhorn-manager`, are synchronized during the initial apply rather than being skipped by the plan-time probe.
 
 #### Proxmox User Setup
 

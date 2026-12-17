@@ -12,7 +12,7 @@ resource "proxmox_virtual_environment_role" "ccm" {
 }
 
 resource "proxmox_virtual_environment_user" "ccm" {
-  count = var.proxmox_ccm_enabled ? 1 : 0
+  count = var.proxmox_ccm_enabled && var.proxmox_ccm_create_user ? 1 : 0
 
   user_id = "${var.cluster_name}-ccm@pve"
   comment = "Kubernetes CCM for cluster ${var.cluster_name}"
@@ -28,8 +28,8 @@ resource "proxmox_user_token" "ccm" {
   count = var.proxmox_ccm_enabled ? 1 : 0
 
   comment               = "CCM token for cluster ${var.cluster_name}"
-  token_name            = "ccm"
-  user_id               = proxmox_virtual_environment_user.ccm[0].user_id
+  token_name            = var.proxmox_ccm_token_name
+  user_id               = "${var.cluster_name}-ccm@pve"
   privileges_separation = false
 }
 

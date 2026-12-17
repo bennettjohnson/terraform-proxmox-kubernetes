@@ -1,0 +1,10 @@
+retry=1
+until talos_upgrade_k8s; do
+  if [ "$retry" -ge "${talosctl_retries}" ]; then
+    printf 'Kubernetes manifest synchronization failed after %s retries\n' \
+      "${talosctl_retries}" >&2
+    exit 1
+  fi
+
+  talos_retry_or_exit retry
+done

@@ -41,6 +41,36 @@ talos_wait_for_health() {
   done
 }
 
+kube_api_wait_for_ready() {
+  kube_api_retry=1
+  kube_api_status=""
+
+  while true; do
+    kube_api_status=$(curl -ksS -o /dev/null -w '%%{http_code}' \
+      --connect-timeout 5 \
+      --max-time 5 \
+      "${kube_api_url}/version" || true)
+
+    case "$kube_api_status" in
+      2??|401|403)
+        printf '%s\n' "Kubernetes API is available"
+        return 0
+        ;;
+    esac
+
+    if [ "$kube_api_retry" -gt "${talosctl_retries}" ]; then
+      printf 'Kubernetes API did not become available after %s retries, last HTTP status: %s\n' \
+        "${talosctl_retries}" "$kube_api_status" >&2
+      return 1
+    fi
+
+    printf 'Waiting for Kubernetes API (%s/%s), last HTTP status: %s\n' \
+      "$kube_api_retry" "${talosctl_retries}" "$kube_api_status"
+    kube_api_retry=$((kube_api_retry + 1))
+    sleep 10
+  done
+}
+
 talos_upgrade() {
   talosctl upgrade \
     --talosconfig "$talosconfig" \

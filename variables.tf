@@ -867,6 +867,18 @@ variable "proxmox_ccm_create_role" {
   description = "Create the Proxmox CCM role. Set to false when the role already exists."
 }
 
+variable "proxmox_ccm_create_user" {
+  type        = bool
+  default     = true
+  description = "Create the Proxmox CCM user. Set to false when the user already exists."
+}
+
+variable "proxmox_ccm_token_name" {
+  type        = string
+  default     = "ccm"
+  description = "Name of the Proxmox CCM API token."
+}
+
 variable "proxmox_ccm_api_url" {
   type        = string
   default     = null
